@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site Blocker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --red-primary: #dc2626;
+      --red-light: #fef2f2;
+      --red-dark: #991b1b;
+      --green-primary: #16a34a;
+      --green-light: #f0fdf4;
+      --text-dark: #1f2937;
+      --text-muted: #6b7280;
+      --bg: #ffffff;
+      --bg-hover: #f9fafb;
+      --border: #e5e7eb;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      width: 320px;
+      background: var(--bg);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    .header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      background: var(--red-light);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo svg {
+      width: 18px;
+      height: 18px;
+      color: var(--red-primary);
+    }
+
+    .logo-group h1 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--bg-hover);
+      padding: 3px;
+      border-radius: 8px;
+      margin: 12px 16px;
+      border: 1px solid var(--border);
+    }
+
+    .tab {
+      flex: 1;
+      padding: 7px;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .tab.active {
+      background: var(--bg);
+      color: var(--text-dark);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .content {
+      padding: 0 16px 16px;
+      min-height: 180px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg-hover);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .site-info {
+      margin-bottom: 12px;
+    }
+
+    .site-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .site-url {
+      font-size: 13px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-block {
+      background: var(--red-primary);
+      color: white;
+    }
+
+    .btn-block:hover {
+      background: var(--red-dark);
+    }
+
+    .btn-block:disabled {
+      background: var(--border);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .btn-unblock {
+      background: var(--green-primary);
+      color: white;
+    }
+
+    .profile-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .profile-item:hover {
+      border-color: var(--red-primary);
+      background: var(--bg-hover);
+    }
+
+    .profile-item.active {
+      border-color: var(--red-primary);
+      background: var(--red-light);
+    }
+
+    .profile-item.active.mode-allow {
+      border-color: var(--green-primary);
+      background: var(--green-light);
+    }
+
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-name {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .profile-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .active-status {
+      padding: 12px;
+      background: var(--red-light);
+      border: 1px solid var(--red-primary);
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .active-status.mode-allow {
+      background: var(--green-light);
+      border-color: var(--green-primary);
+    }
+
+    .timer {
+      font-size: 20px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+    }
+
+    .footer-link {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+
+    .footer-link:hover {
+      color: var(--red-primary);
+      border-color: var(--red-primary);
+      background: var(--red-light);
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 16px;
+      border-radius: 12px;
+      width: 100%;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .duration-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .duration-btn {
+      padding: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-hover);
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .duration-btn:hover {
+      border-color: var(--red-primary);
+    }
+
+    .message {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-dark);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 2000;
+    }
+
+    .message.show {
+      opacity: 1;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <div class="logo-group">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+        </svg>
+      </div>
+      <h1>Site Blocker</h1>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="tab-block">Block Sites</button>
+    <button class="tab" data-tab="tab-focus">Focus Mode</button>
+  </div>
+
+  <div class="content">
+    <!-- Block Tab -->
+    <div class="tab-pane active" id="tab-block">
+      <div class="card">
+        <div class="site-info">
+          <div class="site-label">Current Site</div>
+          <div class="site-url" id="currentDomain">Loading...</div>
+        </div>
+        <button class="btn btn-block" id="btnQuickBlock">
+          Block This Site
+        </button>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <div class="card" style="flex: 1; margin-bottom: 0; text-align: center; padding: 10px;">
+          <div id="statSites" style="font-size: 18px; font-weight: 700; color: var(--red-primary);">0</div>
+          <div class="site-label">Sites</div>
+        </div>
+        <div class="card" style="flex: 1; margin-bottom: 0; text-align: center; padding: 10px;">
+          <div id="statKeywords" style="font-size: 18px; font-weight: 700; color: var(--red-primary);">0</div>
+          <div class="site-label">Keywords</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Focus Tab -->
+    <div class="tab-pane" id="tab-focus">
+      <div id="activeFocusArea" style="display: none;">
+        <div class="active-status" id="focusStatusCard">
+          <div class="site-label" style="color: inherit; opacity: 0.8;" id="activeProfileName">Focus Active</div>
+          <div class="timer" id="focusTimer">00:00</div>
+
+          <div style="display: flex; gap: 6px; margin-top: 12px;">
+            <input type="number" id="addTimeInput" placeholder="Min"
+              style="width: 60px; height: 32px; border: 1px solid var(--border); border-radius: 4px; padding: 0 8px; font-size: 13px;">
+            <button class="btn"
+              style="flex: 1; height: 32px; background: rgba(0,0,0,0.1); color: var(--text-dark); font-size: 12px; padding: 0;"
+              id="btnAddFocusTime">
+              Add Time
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <div id="profileListArea">
+        <div style="font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px;">CHOOSE A PROFILE
+        </div>
+        <div id="profileList">
+          <!-- Profiles here -->
+        </div>
+        <button class="btn"
+          style="margin-top: 12px; border: 1px dashed var(--border); background: transparent; color: var(--text-muted); font-size: 12px; height: auto; padding: 8px;"
+          id="btnCreateProfilePopup">
+          + Create/Manage Profiles
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <a href="#" class="footer-link" id="btnSettings">
+      Settings & Password
+    </a>
+  </div>
+
+  <!-- Duration Modal -->
+  <div class="modal" id="durationModal">
+    <div class="modal-content">
+      <div class="modal-title">Set Focus Duration</div>
+      <div class="duration-grid">
+        <button class="duration-btn" data-min="15">15 min</button>
+        <button class="duration-btn" data-min="30">30 min</button>
+        <button class="duration-btn" data-min="60">1 hour</button>
+        <button class="duration-btn" data-min="120">2 hours</button>
+      </div>
+
+      <div style="margin: 12px 0; display: flex; gap: 8px;">
+        <input type="number" id="customDurationInput" placeholder="Custom minutes"
+          style="flex: 1; padding: 8px; border: 1px solid var(--border); border-radius: 6px;">
+        <button class="btn btn-block" style="width: auto; padding: 0 16px;" id="btnActivateCustom">Start</button>
+      </div>
+
+      <button class="btn btn-block" style="background: var(--text-dark);" id="btnCancelDuration">Cancel</button>
+    </div>
+  </div>
+
+  <div class="message" id="message"></div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Access Denied</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --red-primary: #dc2626;
+      --red-light: #fef2f2;
+      --text-dark: #1f2937;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #ffffff;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      text-align: center;
+    }
+
+    .icon-wrapper {
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 32px;
+      background: var(--red-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon {
+      width: 80px;
+      height: 80px;
+      color: var(--red-primary);
+    }
+
+    .title {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--text-dark);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="icon-wrapper">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+      </svg>
+    </div>
+    <h1 class="title">Access Denied</h1>
+    <p id="message" style="margin-top: 16px; font-size: 18px; color: var(--text-dark); font-weight: 500;"></p>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get('type');
+    const blocked = params.get('blocked');
+    const profile = params.get('profile');
+    const msgEl = document.getElementById('message');
+
+    if (type === 'focus') {
+      msgEl.textContent = profile ? `Focus Mode Active: "${profile}"` : 'Focus Mode Active';
+      document.body.style.background = '#f0fdf4'; // Light green for focus mode
+      document.querySelector('.icon-wrapper').style.background = '#dcfce7';
+      document.querySelector('.icon').style.color = '#16a34a';
+    } else if (type === 'keyword') {
+      msgEl.textContent = `Blocked by keyword: "${blocked}"`;
+    } else if (blocked) {
+      msgEl.textContent = `"${blocked}" is currently blocked.`;
+    }
+  </script>
+  </div>
+</body>
+
+</html>

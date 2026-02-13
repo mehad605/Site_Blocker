@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site & Keyword Blocker - Settings</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --red-primary: #dc2626;
+      --red-light: #fef2f2;
+      --red-dark: #991b1b;
+      --red-glow: rgba(220, 38, 38, 0.1);
+      --text-dark: #1f2937;
+      --text-muted: #6b7280;
+      --bg: #ffffff;
+      --bg-hover: #f9fafb;
+      --border: #e5e7eb;
+      --success: #16a34a;
+      --warning: #f59e0b;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg-hover);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      width: 64px;
+      height: 64px;
+      background: var(--red-light);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+
+    .logo svg {
+      width: 36px;
+      height: 36px;
+      color: var(--red-primary);
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      color: var(--text-dark);
+    }
+
+    .tab.active {
+      background: var(--red-primary);
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .card-count {
+      background: var(--red-light);
+      color: var(--red-primary);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .add-form {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--red-primary);
+      box-shadow: 0 0 0 3px var(--red-glow);
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--red-primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--red-dark);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text-dark);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--red-primary);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--red-primary);
+    }
+
+    .btn-danger:hover {
+      background: var(--red-light);
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: 8px;
+      transition: background 0.2s;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .list-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .list-item-text {
+      font-size: 14px;
+      word-break: break-all;
+    }
+
+    .list-item-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .list-item-btn:hover {
+      color: var(--red-primary);
+      background: var(--red-light);
+    }
+
+    .list-item-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+    }
+
+    .import-export {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .action-card {
+      background: var(--bg-hover);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .action-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .action-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .password-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .password-card {
+      background: var(--bg-hover);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .password-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .password-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .password-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-dot.active {
+      background: var(--success);
+    }
+
+    .status-dot.inactive {
+      background: var(--text-muted);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      padding: 24px;
+    }
+
+    .modal h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text-dark);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      z-index: 2000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      background: var(--red-primary);
+    }
+
+    .toast.success {
+      background: var(--success);
+    }
+
+    @media (max-width: 600px) {
+
+      .import-export,
+      .password-section {
+        grid-template-columns: 1fr;
+      }
+
+      .add-form {
+        flex-direction: column;
+      }
+
+      .tabs {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+        </svg>
+      </div>
+      <h1>Site & Keyword Blocker</h1>
+      <p>Manage your blocked websites and keywords</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="websites">Websites</button>
+      <button class="tab" data-tab="keywords">Keywords</button>
+      <button class="tab" data-tab="focus">Focus Mode</button>
+      <button class="tab" data-tab="data">Import/Export</button>
+      <button class="tab" data-tab="security">Security</button>
+    </div>
+
+    <!-- Websites Tab -->
+    <div class="tab-content active" id="websites">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Blocked Websites</h2>
+          <span class="card-count" id="websiteCount">0 sites</span>
+        </div>
+        <div class="add-form">
+          <input type="text" class="input" id="websiteInput" placeholder="Enter website (e.g., facebook.com)">
+          <button class="btn btn-primary" id="btnAddWebsite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add
+          </button>
+        </div>
+        <div class="list" id="websiteList"></div>
+      </div>
+    </div>
+
+    <!-- Keywords Tab -->
+    <div class="tab-content" id="keywords">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Blocked Keywords</h2>
+          <span class="card-count" id="keywordCount">0 keywords</span>
+        </div>
+        <div class="add-form">
+          <input type="text" class="input" id="keywordInput" placeholder="Enter keyword to block">
+          <button class="btn btn-primary" id="btnAddKeyword">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Add
+          </button>
+        </div>
+        <div class="list" id="keywordList"></div>
+      </div>
+    </div>
+
+    <!-- Focus Mode Tab -->
+    <div class="tab-content" id="focus">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Focus Profiles</h2>
+          <button class="btn btn-primary" id="btnCreateProfile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            New Profile
+          </button>
+        </div>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">
+          Create profiles for deep work. Whitelist only what you need or block distractions.
+        </p>
+        <div class="list" id="profileList">
+          <!-- Profiles will be loaded here -->
+        </div>
+      </div>
+
+      <!-- Profile Editor (Hidden by default) -->
+      <div class="card" id="profileEditor" style="display: none;">
+        <div class="card-header">
+          <h2 class="card-title" id="editorTitle">Create Profile</h2>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Profile Name</label>
+            <input type="text" class="input" id="profileName" placeholder="e.g. Deep Work, Social Break"
+              style="width: 100%;">
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 8px;">Mode</label>
+            <div style="display: flex; gap: 12px;">
+              <label
+                style="flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; background: #f0fdf4; border-color: #bbf7d0;">
+                <input type="radio" name="profileMode" value="allow" checked>
+                <div style="line-height: 1;">
+                  <span style="display: block; font-weight: 600; color: #166534; font-size: 13px;">Allow Only
+                    These</span>
+                  <span
+                    style="display: block; font-size: 11px; color: #166534; opacity: 0.8; margin-top: 2px;">Whitelist
+                    Mode</span>
+                </div>
+              </label>
+              <label
+                style="flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; background: #fef2f2; border-color: #fecaca;">
+                <input type="radio" name="profileMode" value="block">
+                <div style="line-height: 1;">
+                  <span style="display: block; font-weight: 600; color: #991b1b; font-size: 13px;">Block These</span>
+                  <span
+                    style="display: block; font-size: 11px; color: #991b1b; opacity: 0.8; margin-top: 2px;">Distraction
+                    Mode</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Items (One per
+              line)</label>
+            <textarea class="input" id="profileItems" placeholder="facebook.com&#10;youtube.com&#10;keyword"
+              style="width: 100%; height: 100px; resize: vertical; font-family: monospace;"></textarea>
+            <p id="modeHint" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+              Specify URLs in Allow mode. Specify both URLs and keywords in Block mode.
+            </p>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Default Duration
+              (Minutes)</label>
+            <input type="number" class="input" id="profileDuration" value="0" min="0" style="width: 100%;">
+            <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">0 means ask every time you activate.
+            </p>
+          </div>
+
+          <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 8px;">
+            <button class="btn btn-secondary" id="btnCancelProfile">Cancel</button>
+            <button class="btn btn-primary" id="btnSaveProfile">Save Profile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Import/Export Tab -->
+    <div class="tab-content" id="data">
+      <div class="import-export">
+        <div class="action-card">
+          <h3>Export Data</h3>
+          <p>Download your blocked sites, keywords, and focus profiles as a single backup file.</p>
+          <button class="btn btn-secondary" id="btnExport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Export to File
+          </button>
+        </div>
+        <div class="action-card">
+          <h3>Import Data</h3>
+          <p>Restore your blocked sites, keywords, and focus profiles from a previous backup file.</p>
+          <input type="file" id="importFile" accept=".json" style="display: none;">
+          <button class="btn btn-secondary" id="btnImport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Import from File
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security Tab -->
+    <div class="tab-content" id="security">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Password Protection</h2>
+        </div>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 24px;">
+          Set a password to prevent unauthorized removal of blocked items.
+        </p>
+        <div class="password-status">
+          <span class="status-dot" id="passwordDot"></span>
+          <span id="passwordStatusText">Checking...</span>
+        </div>
+        <div id="passwordForm">
+          <!-- Dynamic content -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Modal -->
+  <div class="modal-overlay" id="passwordModal">
+    <div class="modal">
+      <h2>Password Required</h2>
+      <p>Enter your password to remove this item.</p>
+      <input type="password" class="input" id="modalPassword" placeholder="Enter password"
+        style="width: 100%; margin-bottom: 16px;">
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmModal()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="options.js"></script>
+</body>
+
+</html>
