@@ -336,6 +336,56 @@ async function checkFocusTimer() {
 // Run timer check every 5 seconds for better accuracy
 setInterval(checkFocusTimer, 5000);
 
+// Block multiple websites
+async function blockWebsites(domains) {
+  if (!declarativeNetRequest || domains.length === 0) return false;
+
+  const { websiteRules = {} } = await storage.get('websiteRules');
+  const addRules = [];
+
+  for (const domain of domains) {
+    if (websiteRules[domain]) continue; // Already have rules for this
+
+    const ruleId = generateRuleId();
+    addRules.push({
+      id: ruleId,
+      priority: 1,
+      action: {
+        type: 'redirect',
+        redirect: { url: `${BLOCKED_PAGE}?type=site&blocked=${encodeURIComponent(domain)}` }
+      },
+      condition: {
+        urlFilter: `*://${domain}/*`,
+        resourceTypes: ['main_frame', 'sub_frame']
+      }
+    });
+    addRules.push({
+      id: ruleId + 1,
+      priority: 1,
+      action: {
+        type: 'redirect',
+        redirect: { url: `${BLOCKED_PAGE}?type=site&blocked=${encodeURIComponent(domain)}` }
+      },
+      condition: {
+        urlFilter: `*://www.${domain}/*`,
+        resourceTypes: ['main_frame', 'sub_frame']
+      }
+    });
+    websiteRules[domain] = [ruleId, ruleId + 1];
+  }
+
+  if (addRules.length === 0) return true;
+
+  try {
+    await declarativeNetRequest.updateDynamicRules({ addRules });
+    await storage.set({ websiteRules });
+    return true;
+  } catch (error) {
+    console.error('Error blocking websites:', error);
+    return false;
+  }
+}
+
 // ============ Message Handler ============
 
 runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -348,18 +398,27 @@ runtime.onMessage.addListener((message, sender, sendResponse) => {
         // Website actions
         case 'blockWebsite': {
           const { blockedUrls = [] } = await storage.get('blockedUrls');
-          if (!blockedUrls.includes(data.domain)) {
-            blockedUrls.push(data.domain);
-            await storage.set({ blockedUrls });
-            await blockWebsite(data.domain);
+          const domainsToAdd = Array.isArray(data.domains) ? data.domains : (data.domain ? [data.domain] : []);
+          const addedDomains = [];
 
-            // Immediately redirect current tab if it matches blocked domain
+          for (const domain of domainsToAdd) {
+            if (!blockedUrls.includes(domain)) {
+              blockedUrls.push(domain);
+              addedDomains.push(domain);
+            }
+          }
+
+          if (addedDomains.length > 0) {
+            await storage.set({ blockedUrls });
+            await blockWebsites(addedDomains);
+
+            // Immediately redirect current tab if it matches any blocked domain
             const [tab] = await tabs.query({ active: true, currentWindow: true });
             if (tab && tab.url) {
               const currentDomain = extractDomain(tab.url);
-              if (currentDomain === data.domain) {
+              if (addedDomains.includes(currentDomain)) {
                 tabs.update(tab.id, {
-                  url: `${BLOCKED_PAGE}?type=site&blocked=${encodeURIComponent(data.domain)}`
+                  url: `${BLOCKED_PAGE}?type=site&blocked=${encodeURIComponent(currentDomain)}`
                 });
               }
             }
@@ -396,8 +455,18 @@ runtime.onMessage.addListener((message, sender, sendResponse) => {
         // Keyword actions
         case 'addKeyword': {
           const { blockedKeywords = [] } = await storage.get('blockedKeywords');
-          if (!blockedKeywords.includes(data.keyword)) {
-            blockedKeywords.push(data.keyword.toLowerCase());
+          const keywordsToAdd = Array.isArray(data.keywords) ? data.keywords : (data.keyword ? [data.keyword] : []);
+          let added = false;
+
+          for (const keyword of keywordsToAdd) {
+            const lower = keyword.toLowerCase();
+            if (!blockedKeywords.includes(lower)) {
+              blockedKeywords.push(lower);
+              added = true;
+            }
+          }
+
+          if (added) {
             await storage.set({ blockedKeywords });
           }
           return { success: true, blockedKeywords };

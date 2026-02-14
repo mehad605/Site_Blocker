@@ -109,36 +109,53 @@
 
   async function addWebsite() {
     const input = document.getElementById('websiteInput');
-    let domain = input.value.trim().toLowerCase();
+    const inputValue = input.value.trim();
 
-    if (!domain) {
+    if (!inputValue) {
       showToast('Please enter a website', 'error');
       return;
     }
 
-    // Clean up domain
-    try {
-      if (!domain.startsWith('http://') && !domain.startsWith('https://')) {
-        domain = 'https://' + domain;
+    const rawItems = inputValue.split(',').map(item => item.trim()).filter(item => item.length > 0);
+    const validDomains = [];
+
+    for (let domain of rawItems) {
+      // Clean up domain
+      try {
+        if (!domain.startsWith('http://') && !domain.startsWith('https://')) {
+          domain = 'https://' + domain;
+        }
+        const url = new URL(domain);
+        const cleanedDomain = url.hostname.replace(/^www\./, '');
+        if (cleanedDomain) {
+          validDomains.push(cleanedDomain);
+        }
+      } catch {
+        // Skip invalid formats in bulk, but if it's only one, show error
+        if (rawItems.length === 1) {
+          showToast('Invalid website format', 'error');
+          return;
+        }
       }
-      const url = new URL(domain);
-      domain = url.hostname.replace(/^www\./, '');
-    } catch {
-      showToast('Invalid website format', 'error');
+    }
+
+    if (validDomains.length === 0) {
+      if (rawItems.length > 0) showToast('No valid websites found', 'error');
       return;
     }
 
     const response = await sendMessage({
       action: 'blockWebsite',
-      data: { domain }
+      data: { domains: validDomains }
     });
 
     if (response?.success) {
       input.value = '';
-      showToast('Website blocked successfully', 'success');
+      const count = validDomains.length;
+      showToast(count > 1 ? `${count} websites blocked successfully` : 'Website blocked successfully', 'success');
       loadWebsites();
     } else {
-      showToast('Failed to block website', 'error');
+      showToast('Failed to block website(s)', 'error');
     }
   }
 
@@ -205,29 +222,34 @@
 
   async function addKeyword() {
     const input = document.getElementById('keywordInput');
-    const keyword = input.value.trim().toLowerCase();
+    const inputValue = input.value.trim();
 
-    if (!keyword) {
+    if (!inputValue) {
       showToast('Please enter a keyword', 'error');
       return;
     }
 
-    if (keyword.length < 2) {
-      showToast('Keyword must be at least 2 characters', 'error');
+    const keywords = inputValue.split(',')
+      .map(k => k.trim().toLowerCase())
+      .filter(k => k.length >= 2);
+
+    if (keywords.length === 0) {
+      showToast('Keywords must be at least 2 characters', 'error');
       return;
     }
 
     const response = await sendMessage({
       action: 'addKeyword',
-      data: { keyword }
+      data: { keywords }
     });
 
     if (response?.success) {
       input.value = '';
-      showToast('Keyword added successfully', 'success');
+      const count = keywords.length;
+      showToast(count > 1 ? `${count} keywords added successfully` : 'Keyword added successfully', 'success');
       loadKeywords();
     } else {
-      showToast('Failed to add keyword', 'error');
+      showToast('Failed to add keyword(s)', 'error');
     }
   }
 
